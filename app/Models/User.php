@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -19,9 +18,18 @@ class User extends Authenticatable
      * @var list<string>
      */
     protected $fillable = [
-        'name',
+        'nombre',
+        'nombreUsuario',
         'email',
         'password',
+        'userLevel',
+        'image',
+        'ultimoLogin',
+        'idReferido',
+        'confirmacion',
+        'perfil',
+        'estatus',
+        'idCocina',
     ];
 
     /**
@@ -42,8 +50,47 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'ultimoLogin' => 'datetime',
         ];
+    }
+
+    /**
+     * Get the user's role/level.
+     */
+    public function role()
+    {
+        return $this->belongsTo(UserLevel::class, 'userLevel');
+    }
+
+    /**
+     * Get the kitchen assigned to the user.
+     */
+    public function cocina()
+    {
+        return $this->belongsTo(Cocina::class, 'idCocina');
+    }
+
+    /**
+     * Helper to check user roles.
+     */
+    public function isAdmin(): bool
+    {
+        return $this->userLevel === 1;
+    }
+
+    public function isMesero(): bool
+    {
+        return $this->userLevel === 2;
+    }
+
+    public function isCocinero(): bool
+    {
+        return $this->userLevel === 3;
+    }
+
+    public function isCajero(): bool
+    {
+        return $this->userLevel === 4;
     }
 }
